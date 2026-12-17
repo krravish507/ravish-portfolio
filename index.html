@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ravish Kumar — Senior Technical Artist</title>
+<meta name="claude:search" content="A retro 8-bit platformer-style portfolio for a senior technical artist in game development. Visitors can play a short side-scrolling level, bumping blocks to collect Unreal Engine skills, then scroll through a career map, a game library of shipped titles shown as cartridges, a skills inventory, trophies and contact details. Pixel fonts, sky-blue level, brick ground, gold coins.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#5fa8ff;--sky2:#8cc4ff;--brick:#c4552a;--mortar:#7a2e12;--gold:#ffc629;--red:#e8402a;--ink:#16121f;--night:#1b1530;--night2:#2a2148;--cream:#fff4d6;--teal:#1fa58f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--night);color:var(--ink);font:17px/1.6 "Pixelify Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.p2{font-family:"Press Start 2P",monospace;font-weight:400;line-height:1.3;margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.px{box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),inset 0 -4px 0 0 rgba(0,0,0,.18)}
+button,.btn{font:12px/1 "Press Start 2P",monospace;border:0;cursor:pointer;padding:14px 18px;min-height:44px;background:var(--gold);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:10px;box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),inset 0 -5px 0 0 #d99a00;margin:4px}
+button:hover,.btn:hover{transform:translateY(-2px)}
+button:active,.btn:active{transform:translateY(2px)}
+button:focus-visible,.btn:focus-visible,a:focus-visible,#stage:focus-visible{outline:4px dashed #fff;outline-offset:6px}
+.btn.alt{background:#fff;box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),inset 0 -5px 0 0 #c9c9d6}
+
+/* HUD */
+header{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;border-bottom:4px solid #000}
+header .wrap{display:flex;align-items:center;gap:18px;min-height:56px;flex-wrap:wrap;padding-block:8px}
+.hud{display:flex;gap:22px;font:10px/1.5 "Press Start 2P",monospace;flex:1;flex-wrap:wrap}
+.hud b{display:block;color:var(--gold);font-weight:400}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{font:10px/1 "Press Start 2P",monospace;text-decoration:none;padding:12px 10px;color:#fff;white-space:nowrap}
+nav a:hover{color:var(--gold)}
+@media(max-width:760px){.hud .hide-s{display:none}nav{width:100%}}
+
+/* Hero */
+#hero{background:var(--sky);position:relative}
+.title{padding-block:42px 26px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.title .tag{font:11px/1.6 "Press Start 2P",monospace;color:#fff;text-shadow:2px 2px 0 var(--ink);margin-bottom:14px}
+.title h1{font-size:clamp(24px,5.4vw,52px);color:#fff;text-shadow:4px 4px 0 var(--ink);letter-spacing:1px}
+.title p{max-width:62ch;margin:16px 0 0;font-size:18px;color:var(--ink)}
+.title .cta{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+@media(max-width:820px){.title{grid-template-columns:1fr}.title .cta{justify-content:flex-start}}
+#stage{position:relative;outline:none!important;height:clamp(300px,52vh,520px);background:var(--sky2);outline:none;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#game{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+#overlay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(22,18,31,.35)}
+#overlay .box{background:var(--cream);padding:22px 26px;text-align:center;max-width:min(420px,88%)}
+#overlay .box p{margin:10px 0 14px;font-size:16px}
+#overlay.off{display:none}
+#toast{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:var(--ink);color:var(--gold);font:11px/1.5 "Press Start 2P",monospace;padding:10px 14px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1}
+.pads{position:absolute;bottom:12px;left:12px;right:12px;display:none;justify-content:space-between;pointer-events:none}
+.pads div{display:flex;gap:10px}
+.pads button{pointer-events:auto;width:64px;height:64px;justify-content:center;font-size:16px;opacity:.88;padding:0}
+@media(pointer:coarse){.pads{display:flex}.kbd{display:none}}
+.belt{background:var(--ink);color:#fff;padding:12px 0}
+.belt .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.belt .lbl{font:10px/1 "Press Start 2P",monospace;color:var(--gold);margin-right:6px}
+.chip{font-size:15px;padding:4px 10px;border:2px dashed #554a78;color:#8a80ad}
+.chip.got{border:2px solid var(--gold);color:var(--ink);background:var(--gold)}
+
+/* bricks strip */
+.ground{height:48px;background-color:var(--brick);background-image:linear-gradient(var(--mortar) 4px,transparent 4px),linear-gradient(90deg,var(--mortar) 4px,transparent 4px),linear-gradient(90deg,var(--mortar) 4px,transparent 4px);background-size:100% 24px,48px 24px,48px 24px;background-position:0 0,0 0,24px 12px;border-top:4px solid var(--ink);border-bottom:4px solid var(--ink)}
+.ground.top{background-color:#9a6a3c;background-image:linear-gradient(#5fc24a 10px,#3c8f30 10px 14px,transparent 14px),radial-gradient(#7a4f2a 2px,transparent 3px);background-size:100% 100%,22px 18px}
+
+section{padding:72px 0}
+.hd{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin-bottom:34px}
+.hd .w{font:12px/1 "Press Start 2P",monospace;padding:10px 12px;background:var(--gold);color:var(--ink)}
+.hd h2{font-size:clamp(20px,3.2vw,32px)}
+.lead{max-width:66ch;font-size:18px;margin:-14px 0 34px}
+
+/* Career */
+#career{background:var(--night);color:var(--cream)}
+#career .hd h2{color:#fff}
+.track{display:flex;gap:6px;margin-bottom:12px}
+.track div{height:28px;display:flex;align-items:center;padding:0 10px;font:9px/1 "Press Start 2P",monospace;color:var(--ink);overflow:hidden;white-space:nowrap}
+.yrs{display:flex;justify-content:space-between;font:9px/1 "Press Start 2P",monospace;color:#8a80ad;margin-bottom:40px}
+.levels{display:grid;gap:28px}
+.lvl{background:var(--night2);padding:26px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:26px;box-shadow:0 -4px 0 0 #000,0 4px 0 0 #000,-4px 0 0 0 #000,4px 0 0 0 #000}
+.lvl .no{font:11px/1.8 "Press Start 2P",monospace;color:var(--gold)}
+.lvl .no span{display:block;color:#fff;font-size:20px;margin:6px 0}
+.lvl .when{color:#b6acd6;font-size:15px}
+.lvl h3{font-size:15px;color:#fff;margin-bottom:6px}
+.lvl .co{color:var(--gold);margin-bottom:12px}
+.lvl ul{margin:0;padding:0;list-style:none}
+.lvl li{padding-left:24px;position:relative;margin:7px 0}
+.lvl li::before{content:"";position:absolute;left:2px;top:.6em;width:10px;height:10px;background:var(--gold);box-shadow:inset -3px -3px 0 #d99a00}
+.lvl.boss{background:#3a1f3a}
+.badge{display:inline-block;font:9px/1 "Press Start 2P",monospace;background:var(--red);color:#fff;padding:7px 9px;margin-left:8px;vertical-align:middle}
+@media(max-width:700px){.lvl{grid-template-columns:1fr;gap:12px;padding:20px}}
+
+/* Games */
+#games{background:var(--gold)}
+.carts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:30px 26px}
+.cart{background:#8d8a9e;padding:14px 14px 0;position:relative;clip-path:polygon(0 12px,12px 12px,12px 0,calc(100% - 12px) 0,calc(100% - 12px) 12px,100% 12px,100% 100%,0 100%);box-shadow:inset 0 -10px 0 #5f5c70;transition:transform .15s}
+.cart:hover{transform:translateY(-6px)}
+.cart .lab{background:var(--c);color:#fff;padding:16px 14px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;border:4px solid var(--ink)}
+.cart h3{font-size:12px;line-height:1.5;text-shadow:2px 2px 0 rgba(0,0,0,.45)}
+.cart .st{font-size:14px;opacity:.95}
+.cart p{margin:0;padding:12px 2px 22px;font-size:15px;color:#fff;line-height:1.45}
+.cart .ribs{position:absolute;bottom:4px;left:14px;right:14px;height:6px;background:repeating-linear-gradient(90deg,#5f5c70 0 6px,transparent 6px 12px)}
+.cart.film .lab{border-style:dashed}
+
+/* Skills */
+#skills{background:var(--sky)}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:26px}
+.slot{background:#fff;padding:22px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:start}
+.slot svg{width:56px;height:56px;background:var(--ink);padding:6px;shape-rendering:crispEdges}
+.slot h3{font-size:12px;margin:4px 0 10px}
+.slot .tags{display:flex;flex-wrap:wrap;gap:6px}
+.slot .tags span{font-size:14px;background:#eef4ff;border:2px solid #c7dcff;padding:1px 8px}
+.slot.star .tags span{background:#fff6d6;border-color:var(--gold)}
+
+/* Trophies */
+#trophies{background:var(--night);color:var(--cream)}
+#trophies .hd h2{color:#fff}
+.troph{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:26px}
+.tr{background:var(--night2);padding:24px;box-shadow:0 -4px 0 0 #000,0 4px 0 0 #000,-4px 0 0 0 #000,4px 0 0 0 #000}
+.tr svg{width:48px;height:48px;shape-rendering:crispEdges;margin-bottom:14px}
+.tr h3{font-size:12px;color:var(--gold);margin-bottom:10px;line-height:1.6}
+.tr p{margin:0}
+.save{margin-top:40px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;background:var(--cream);color:var(--ink);padding:20px 24px}
+.save .p2{font-size:11px;background:var(--ink);color:var(--gold);padding:10px}
+
+/* Contact */
+#contact{background:var(--red);color:#fff;text-align:center;padding-bottom:84px}
+#contact h2{font-size:clamp(26px,6vw,56px);text-shadow:5px 5px 0 var(--ink)}
+#count{font:clamp(40px,8vw,80px)/1 "Press Start 2P",monospace;color:var(--gold);text-shadow:5px 5px 0 var(--ink);margin:24px 0}
+#contact .lead{margin:0 auto 34px;color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;text-align:left;max-width:1000px;margin:0 auto}
+.cc{background:#fff;color:var(--ink);padding:18px 20px}
+.cc .k{font:10px/1 "Press Start 2P",monospace;color:var(--red);margin-bottom:10px}
+.cc .v{font-size:18px;overflow-wrap:anywhere;margin-bottom:8px}
+.cc a.v{display:block}
+.cc button{font-size:10px;padding:10px 12px;margin:4px 0 0 4px}
+footer{background:var(--ink);color:#8a80ad;font:9px/1.8 "Press Start 2P",monospace;padding:22px 0;text-align:center}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="hud">
+      <div>PLAYER<b>RAVISH</b></div>
+      <div class="hide-s">XP<b>20+ YRS</b></div>
+      <div>COINS<b id="hcoins">00</b></div>
+      <div>SKILLS<b id="hskills">0/10</b></div>
+    </div>
+    <nav>
+      <a href="#career">Career</a>
+      <a href="#games">Games</a>
+      <a href="#skills">Skills</a>
+      <a href="#trophies">Trophies</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<div id="hero">
+  <div class="wrap title">
+    <div>
+      <div class="tag">Senior Technical Artist · Unreal Engine</div>
+      <h1>RAVISH KUMAR</h1>
+      <p>20+ years in game development and 3D production: Unreal Engine pipelines, Maya-to-Unreal asset integration, level design, lighting and asset validation on Batman: Arkham Knight, Injustice 2, Mortal Kombat 11 and Mortal Kombat 1.</p>
+    </div>
+    <div class="cta">
+      <a class="btn" href="#career">Start career</a>
+      <a class="btn alt" href="#contact">Contact</a>
+    </div>
+  </div>
+
+  <div id="stage" tabindex="0" aria-label="Playable level. Use arrow keys to move and space to jump. Bump the gold blocks to unlock skills.">
+    <canvas id="game"></canvas>
+    <div id="toast"></div>
+    <div id="overlay">
+      <div class="box px">
+        <h2 class="p2" style="font-size:15px">WORLD 1-1</h2>
+        <p>Bump the gold blocks to unlock the skill set.<br><span class="kbd">← → to run · Space or ↑ to jump</span></p>
+        <button id="start">Press start</button>
+      </div>
+    </div>
+    <div class="pads">
+      <div><button id="pl" aria-label="Move left">◀</button><button id="pr" aria-label="Move right">▶</button></div>
+      <div><button id="pj" aria-label="Jump">A</button></div>
+    </div>
+  </div>
+</div>
+<div class="ground top"></div>
+<div class="belt"><div class="wrap" id="belt"><span class="lbl">SKILLS FOUND</span></div></div>
+
+<section id="career">
+  <div class="wrap">
+    <div class="hd"><span class="w">WORLD 1</span><h2>Career map</h2></div>
+    <div class="track" id="track"></div>
+    <div class="yrs"><span>2003</span><span>2009</span><span>2026</span></div>
+    <div class="levels" id="levels"></div>
+  </div>
+</section>
+<div class="ground"></div>
+
+<section id="games">
+  <div class="wrap">
+    <div class="hd"><span class="w" style="background:var(--ink);color:var(--gold)">WORLD 2</span><h2>Game library</h2></div>
+    <p class="lead">12 shipped games and 1 animated feature film. AAA fighting, action and racing titles, delivered through Unreal Engine and Perforce.</p>
+    <div class="carts" id="carts"></div>
+  </div>
+</section>
+<div class="ground"></div>
+
+<section id="skills">
+  <div class="wrap">
+    <div class="hd"><span class="w">WORLD 3</span><h2 style="color:#fff;text-shadow:3px 3px 0 var(--ink)">Inventory</h2></div>
+    <div class="inv" id="inv"></div>
+  </div>
+</section>
+<div class="ground"></div>
+
+<section id="trophies">
+  <div class="wrap">
+    <div class="hd"><span class="w">WORLD 4</span><h2>Trophies</h2></div>
+    <div class="troph" id="troph"></div>
+    <div class="save px">
+      <span class="p2">SAVE FILE</span>
+      <div><b>B.E. Electronics and Communication</b><br>The Institution of Engineers</div>
+    </div>
+  </div>
+</section>
+<div class="ground"></div>
+
+<section id="contact">
+  <div class="wrap">
+    <h2>CONTINUE?</h2>
+    <div id="count">9</div>
+    <p class="lead">Open to Senior / Lead Technical Artist roles: Unreal Engine pipelines, asset integration, level design, lighting and optimization.</p>
+    <div class="cards">
+      <div class="cc px"><div class="k">EMAIL</div><a class="v" href="mailto:kumarravish_01@rediffmail.com">kumarravish_01@rediffmail.com</a><button data-copy="kumarravish_01@rediffmail.com">Copy</button></div>
+      <div class="cc px"><div class="k">PHONE</div><a class="v" href="tel:+917838832531">+91 78388 32531</a><button data-copy="+91-7838832531">Copy</button></div>
+      <div class="cc px"><div class="k">LINKEDIN</div><a class="v" href="https://www.linkedin.com/in/ravish-kumar" target="_blank" rel="noopener">linkedin.com/in/ravish-kumar</a><button data-copy="https://www.linkedin.com/in/ravish-kumar">Copy</button></div>
+      <div class="cc px"><div class="k">BASE</div><div class="v">Noida, Uttar Pradesh, India</div></div>
+    </div>
+  </div>
+</section>
+<div class="ground"></div>
+<footer>© RAVISH KUMAR · SENIOR TECHNICAL ARTIST · THANKS FOR PLAYING</footer>
+
+<script>
+{
+/* ---------- content ---------- */
+const SKILLS=["Unreal Engine 5","Lumen GI","Nanite","Blueprints","MetaHuman","Unreal Insights","Maya → Unreal","Perforce (P4)","Lighting","VR optimization"];
+
+const JOBS=[
+ {no:"1-1",when:"Oct 2003 – Dec 2004",role:"Lighting Artist",co:"Muv Technology Pvt. Ltd. · Chennai",yrs:1.2,c:"#1fa58f",short:"MUV",
+  pts:["Lighting Artist on the 3D animated feature film Kiddo: The Super Truk, creating and refining production lighting setups.","Raised final scene quality through lighting design, scene illumination and production-ready lighting workflows."]},
+ {no:"1-2",when:"Dec 2004 – Feb 2009",role:"Senior Technical Artist",co:"FxLabs Studios Pvt. Ltd. · Hyderabad",yrs:4.2,c:"#5fa8ff",short:"FXLABS",
+  pts:["Level editing and lighting setup in Unreal Engine on Agni and Dhoom 2.","Game level setup, gameplay configuration and audio setup / integration on Ghajini: The Game.","Bridged art and tech through asset implementation, scene setup, lighting and production troubleshooting."]},
+ {no:"1-3",when:"2009 – Aug 2026",role:"Senior Technical Artist",co:"Exigent VRX Games Pvt. Ltd. · Noida",yrs:17.5,c:"#ffc629",short:"EXIGENT VRX · 17 YEARS",boss:1,
+  pts:["End-to-end Maya-to-Unreal asset integration: export, engine import, asset configuration, naming conventions and technical validation.","Built game environments with Unreal Landscape and Foliage systems; level design, level editing and environment setup.","Prepared and delivered complete Unreal packages and source assets through Perforce (P4) with correct structure and dependencies.","Comprehensive 3D asset QA, catching and resolving technical issues before final client delivery.","VR performance optimization to hold target frame rates on standalone hardware; profiling and debugging with Unreal Insights.","Integrated client-provided scripts and tools for Unreal and Maya workflows.","Configured Unreal Engine 5.8 MCP integrations with Claude and AI assistants to speed up daily editor workflows."]}
+];
+
+const GAMES=[
+ ["Batman: Arkham Knight","Exigent VRX","#2b2f4a","3D asset integration, Maya-to-Unreal export, technical validation, Perforce package submission."],
+ ["Mortal Kombat 1","Exigent VRX","#b3261e","Asset integration, level design and setup, level editing, validation. Award for Outstanding Contribution."],
+ ["Mortal Kombat 11","Exigent VRX","#7a1f1f","Asset export, Unreal Engine integration, technical validation, Perforce submission workflows."],
+ ["Injustice 2","Exigent VRX","#1d4e9e","3D asset integration, technical checks, naming conventions, Unreal package preparation."],
+ ["Hot Wheels Unleashed","Exigent VRX","#e0571b","Final 3D asset QA, error resolution and Unreal Engine integration for client delivery."],
+ ["MotoGP 2020","Exigent VRX","#c41d3b","Final 3D asset QA, error resolution and Unreal integration."],
+ ["MotoGP 2021","Exigent VRX","#9e1730","Final 3D asset QA, error resolution and Unreal integration."],
+ ["RIDE 4","Exigent VRX","#2c6e49","Final 3D asset QA, error resolution and Unreal integration."],
+ ["Monster Energy Supercross","Exigent VRX","#3f7d1c","Final 3D asset QA, error resolution and Unreal integration."],
+ ["Ghajini: The Game","FxLabs","#5b2a86","Level setup, gameplay configuration, audio setup and integration. Certificate of Appreciation for audio."],
+ ["Agni","FxLabs","#c2410c","Level editing and lighting setup in Unreal Engine."],
+ ["Dhoom 2","FxLabs","#0f766e","Level editing and lighting setup in Unreal Engine."],
+ ["Kiddo: The Super Truk","Muv Technology","#d97706","3D animated feature film. Production lighting setups and scene illumination.",1]
+];
+
+/* 8x8 pixel icons */
+const ICONS={
+ cube:["...##...","..#oo#..",".#oooo#.","#oooooo#","#y#oo#y#","#yy##yy#",".#yyyy#.","..####.."],
+ wrench:["......##",".....#o#","....#o#.","...#o#..","..#o#...",".#o#....","#o#.....","##......"],
+ pipe:["oooo....","....#...","....#...","..######","..#....#","..#.yy.#","..#.yy.#","..######"],
+ box:["########","#oooooo#","########","#yyyyyy#","########","#oooooo#","########","........"],
+ bulb:["..####..",".#yyyy#.","#yyoyyy#","#yyyyyy#",".#yyyy#.","..#oo#..","..####..","...##..."],
+ run:["...oo...","...oo...",".#####..","#.###.#.","..###...","..#.#...",".#...#..","#.....#."],
+ brush:["......#y",".....#yy","....#yy.","...#yy..","..##y...",".#oo#...","#ooo#...","##o#...."],
+ cup:["#oooooo#","#oyoooo#",".#oooo#.","..#oo#..","...##...","...##...","..####..",".######."],
+ star:["...##...","...##...","########",".#oooo#.","..#oo#..",".##..##.","##....##","........"],
+ book:["########","#o#yyyy#","#o#yyyy#","#o#.....","#o#yyyy#","#o#yyyy#","#o#.....","########"]
+};
+const pix=(k,col)=>{const m=ICONS[k];let r="";m.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${ch==='#'?col[0]:ch==='o'?col[1]:col[2]}"/>`}));return `<svg viewBox="0 0 8 8" aria-hidden="true">${r}</svg>`};
+const PAL=["#ffffff","#ffc629","#5fa8ff"];
+
+const INV=[
+ ["cube","Unreal Engine",["Asset integration","Level design","Level editing","Lighting","Materials","Blueprints","Nanite","Lumen GI","MetaHuman","Unreal Insights","Environment setup"],1],
+ ["wrench","Technical art",["3D asset validation","Troubleshooting","Asset QA","Pipeline support","Optimization","Client delivery"]],
+ ["pipe","Asset pipeline",["Maya → Unreal","Export / import","Naming conventions","Technical checks","Package preparation"],1],
+ ["box","Perforce (P4)",["Source asset management","Package submission","Version control","Delivery workflows"]],
+ ["bulb","Lighting & environment",["Lighting setup","Scene composition","Landscape & Foliage","Post-processing","World building"]],
+ ["run","Animation",["Character integration","Blend spaces","Animation retargeting"]],
+ ["brush","Materials",["Material editing","Master materials","Material instances","Asset setup"]],
+ ["star","Performance & AI tools",["VR optimization","Standalone frame-rate targets","Profiling","UE 5.8 MCP + Claude"],1]
+];
+
+const TROPH=[
+ ["cup","Outstanding Contribution","Award for Outstanding Contribution to Mortal Kombat 1."],
+ ["star","Certificate of Appreciation","For audio work on Ghajini: The Game."],
+ ["book","Unreal Engine mentor","Ran Unreal Engine training and knowledge-sharing sessions for colleagues."]
+];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+
+const total=JOBS.reduce((a,j)=>a+j.yrs,0);
+$("track").innerHTML=JOBS.map(j=>`<div style="flex:${j.yrs};background:${j.c}" title="${esc(j.role)}">${esc(j.short)}</div>`).join('');
+$("levels").innerHTML=JOBS.slice().reverse().map(j=>`<div class="lvl${j.boss?' boss':''}">
+  <div class="no">LEVEL<span>${j.no}</span><div class="when">${esc(j.when)}</div></div>
+  <div><h3>${esc(j.role)}${j.boss?'<span class="badge">CURRENT BOSS LEVEL</span>':''}</h3><div class="co">${esc(j.co)}</div>
+  <ul>${j.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div></div>`).join('');
+
+$("carts").innerHTML=GAMES.map(g=>`<div class="cart${g[4]?' film':''}" style="--c:${g[2]}"><div class="lab"><h3>${esc(g[0])}</h3><div class="st">${esc(g[4]?'Feature film':'Game')} · ${esc(g[1])}</div></div><p>${esc(g[3])}</p><div class="ribs"></div></div>`).join('');
+
+$("inv").innerHTML=INV.map(s=>`<div class="slot px${s[3]?' star':''}">${pix(s[0],PAL)}<div><h3>${esc(s[1])}</h3><div class="tags">${s[2].map(t=>`<span>${esc(t)}</span>`).join('')}</div></div></div>`).join('');
+
+$("troph").innerHTML=TROPH.map(t=>`<div class="tr">${pix(t[0],["#fff4d6","#ffc629","#e8402a"])}<h3>${esc(t[1])}</h3><p>${esc(t[2])}</p></div>`).join('');
+
+$("belt").innerHTML+=SKILLS.map((s,i)=>`<span class="chip" id="chip${i}">${esc(s)}</span>`).join('');
+
+document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="Copied!"}catch(e){b.textContent="Select text"}setTimeout(()=>b.textContent="Copy",1600)}));
+
+/* continue countdown */
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let cn=9;if(!reduce)setInterval(()=>{cn=cn<=0?9:cn-1;$("count").textContent=cn},1000);
+
+/* ---------- game ---------- */
+const T=16,ROWS=12,COLS=112;
+const cv=$("game"),ctx=cv.getContext("2d"),stage=$("stage");
+let VW=320,VH=ROWS*T;
+const map=[];for(let y=0;y<ROWS;y++)map.push(new Array(COLS).fill(0));
+const set=(x,y,v)=>{if(x>=0&&x<COLS&&y>=0&&y<ROWS)map[y][x]=v};
+for(let x=0;x<COLS;x++){set(x,10,"G");set(x,11,"G")}
+const qCols=[8,16,22,34,44,52,60,70,79,88];
+const blocks={};
+qCols.forEach((c,i)=>{const y=c===60?2:6;set(c,y,"Q");blocks[c+","+y]=i});
+[[21,6],[23,6],[24,6],[33,6],[35,6],[58,6],[59,6],[60,6],[61,6],[62,6],[69,6],[71,6],[87,6],[89,6]].forEach(([x,y])=>set(x,y,"B"));
+[[28,1],[29,2],[30,3],[31,1]].forEach(([x,h])=>{for(let k=0;k<h;k++)set(x,9-k,"S")});
+[[46,1],[47,2],[48,2],[49,1]].forEach(([x,h])=>{for(let k=0;k<h;k++)set(x,9-k,"S")});
+for(let i=0;i<5;i++)for(let k=0;k<=i;k++)set(94+i,9-k,"S");
+for(let k=0;k<5;k++)set(99,9-k,"S");
+const FLAGX=105;set(FLAGX,9,"S");
+const coins=[];
+[[12,7],[13,7],[14,7],[26,4],[27,4],[38,8],[39,8],[40,8],[52,3],[60,0],[65,8],[66,8],[67,8],[74,5],[75,4],[76,5],[83,8],[84,8],[97,3],[98,3]].forEach(([x,y])=>coins.push({x:x*T+4,y:y*T+4,on:1}));
+
+const P={x:40,y:9*T,w:10,h:16,vx:0,vy:0,on:0,face:1,t:0};
+let hit=new Set(),nCoins=0,cleared=0,started=0,parts=[],bumps={};
+const keys={l:0,r:0,j:0};let jumpHeld=0;
+
+const solid=(tx,ty)=>{if(tx<0||tx>=COLS)return 1;if(ty<0||ty>=ROWS)return 0;const v=map[ty][tx];return v&&v!=="o"};
+
+const SPR={
+ a:["...cccccc...","..chhhhhhc..","..hhhhhhhh..",".chhssssss..",".ccsssesse..",".ccssssssss.","..hssssss...","...ssss.....","..bbbbbbbb..",".bbbwbbbbbb.",".sbbwbbbbbs.",".sbbbbbbbbs.","..pppppppp..","..ppp..ppp..","..ppp..ppp..",".kkkk..kkkk."],
+ b:["...cccccc...","..chhhhhhc..","..hhhhhhhh..",".chhssssss..",".ccsssesse..",".ccssssssss.","..hssssss...","...ssss.....","..bbbbbbbb..","sbbbwbbbbbb.",".bbbwbbbbbbs",".bbbbbbbbbb.","..pppppppp..",".ppp....ppp.","pppp....ppp.","kkk......kkk"]
+};
+const SC={h:"#3a2418",s:"#f0b48a",e:"#16121f",c:"#e8402a",b:"#1fa58f",w:"#e9fff9",p:"#283a8c",k:"#2a1a10"};
+
+function drawSprite(m,x,y,flip){m.forEach((row,j)=>{for(let i=0;i<12;i++){const ch=row[i];if(ch!=='.'){ctx.fillStyle=SC[ch];ctx.fillRect(x+(flip?11-i:i),y+j,1,1)}}})}
+
+function tile(v,x,y,key){
+ if(v==="G"){ctx.fillStyle="#9a6a3c";ctx.fillRect(x,y,T,T);if(y===10*T){ctx.fillStyle="#5fc24a";ctx.fillRect(x,y,T,4);ctx.fillStyle="#3c8f30";ctx.fillRect(x,y+4,T,2)}ctx.fillStyle="#7a4f2a";ctx.fillRect(x+3,y+9,2,2);ctx.fillRect(x+11,y+12,2,2);if(y>10*T)ctx.fillRect(x+7,y+4,2,2)}
+ else if(v==="B"){ctx.fillStyle="#c4552a";ctx.fillRect(x,y,T,T);ctx.fillStyle="#7a2e12";ctx.fillRect(x,y,T,1);ctx.fillRect(x,y+7,T,1);ctx.fillRect(x,y+15,T,1);ctx.fillRect(x+7,y,1,7);ctx.fillRect(x+3,y+8,1,7);ctx.fillRect(x+11,y+8,1,7);ctx.fillStyle="#e07a4a";ctx.fillRect(x+1,y+1,5,1);ctx.fillRect(x+9,y+1,5,1)}
+ else if(v==="Q"||v==="U"){const used=v==="U";const off=bumps[key]?-Math.sin(bumps[key]*Math.PI)*5:0;y+=off;ctx.fillStyle="#16121f";ctx.fillRect(x,y,T,T);ctx.fillStyle=used?"#8a6a4a":"#ffc629";ctx.fillRect(x+1,y+1,14,14);ctx.fillStyle=used?"#6b4f36":"#d99a00";ctx.fillRect(x+1,y+13,14,2);ctx.fillRect(x+13,y+1,2,14);ctx.fillStyle=used?"#6b4f36":"#16121f";[[2,2],[12,2],[2,12],[12,12]].forEach(([a,b])=>ctx.fillRect(x+a,y+b,1,1));if(!used){const f=Math.floor(P.t/20)%4===0?"#fff4d6":"#7a2e12";ctx.fillStyle=f;[[5,4],[6,3],[7,3],[8,3],[9,3],[10,4],[10,5],[9,6],[8,7],[7,7],[7,8],[7,10],[7,11]].forEach(([a,b])=>ctx.fillRect(x+a,y+b,2,1))}}
+ else if(v==="S"){ctx.fillStyle="#6b6f86";ctx.fillRect(x,y,T,T);ctx.fillStyle="#9ea3bd";ctx.fillRect(x,y,T,2);ctx.fillRect(x,y,2,T);ctx.fillStyle="#3f4256";ctx.fillRect(x,y+14,T,2);ctx.fillRect(x+14,y,2,T)}
+}
+
+function cloud(x,y){ctx.fillStyle="#fff";ctx.fillRect(x+8,y,24,6);ctx.fillRect(x+2,y+6,40,8);ctx.fillRect(x,y+10,48,6);ctx.fillStyle="#d6e8ff";ctx.fillRect(x+2,y+14,44,2)}
+function hill(x,base,w,h,c,c2){ctx.fillStyle=c;for(let i=0;i<h;i+=2){const ww=w*Math.sqrt(1-(i/h)**2);ctx.fillRect(Math.round(x+(w-ww)/2),base-i-2,Math.round(ww),2)}ctx.fillStyle=c2;ctx.fillRect(Math.round(x+w*.3),base-Math.round(h*.45),3,3);ctx.fillRect(Math.round(x+w*.6),base-Math.round(h*.25),3,3)}
+function bush(x,y){ctx.fillStyle="#2f8a3c";ctx.fillRect(x+4,y-8,24,8);ctx.fillRect(x,y-4,32,4);ctx.fillStyle="#4fb35a";ctx.fillRect(x+8,y-10,10,4);ctx.fillRect(x+18,y-8,6,2)}
+
+function resize(){const r=stage.getBoundingClientRect();VW=Math.max(200,Math.round(VH*r.width/r.height));cv.width=VW;cv.height=VH}
+const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+
+let cam=0;
+function draw(){
+ ctx.fillStyle="#8cc4ff";ctx.fillRect(0,0,VW,VH);
+ ctx.fillStyle="#a9d4ff";ctx.fillRect(0,VH*.55,VW,VH*.45);
+ for(let i=-1;i<VW/140+2;i++){const bx=i*140-((cam*.2)%140);cloud(bx+20,24+(i%2)*18)}
+ for(let i=-1;i<VW/180+2;i++){const bx=i*180-((cam*.45)%180);hill(bx,10*T,170,56+((i+Math.floor(cam*.45/180))%2)*24,"#4aa35a","#3a8a48")}
+ for(let i=-1;i<VW/120+2;i++){const bx=i*120-((cam*.8)%120);hill(bx+40,10*T,70,30,"#36894a","#2a6e3a")}
+ ctx.save();ctx.translate(-Math.round(cam),0);
+ const x0=Math.max(0,Math.floor(cam/T)-1),x1=Math.min(COLS,Math.ceil((cam+VW)/T)+1);
+ for(let x=x0;x<x1;x++)if(x%13===5)bush(x*T,10*T);
+ // flag
+ const fx=FLAGX*T+7;ctx.fillStyle="#e9fff9";ctx.fillRect(fx,2*T,2,7*T);ctx.fillStyle="#ffc629";ctx.fillRect(fx-2,2*T-4,6,6);
+ const fy=cleared?8*T-4:2*T+4;ctx.fillStyle="#e8402a";ctx.fillRect(fx-18,fy,18,12);ctx.fillStyle="#fff4d6";ctx.fillRect(fx-12,fy+4,6,4);
+ // studio
+ const sx=(FLAGX+2)*T;ctx.fillStyle="#c4552a";ctx.fillRect(sx,6*T,5*T,4*T);ctx.fillStyle="#7a2e12";for(let r=0;r<4*T;r+=8)ctx.fillRect(sx,6*T+r,5*T,1);ctx.fillStyle="#16121f";ctx.fillRect(sx+2*T,8*T,T,2*T);ctx.fillStyle="#ffc629";ctx.fillRect(sx+T/2,7*T,T,T-4);ctx.fillRect(sx+3.5*T,7*T,T,T-4);ctx.fillStyle="#c4552a";for(let i=0;i<5;i+=2)ctx.fillRect(sx+i*T,5*T,T,T);
+ for(let y=0;y<ROWS;y++)for(let x=x0;x<x1;x++){const v=map[y][x];if(v)tile(v,x*T,y*T,x+","+y)}
+ coins.forEach(c=>{if(!c.on||c.x<cam-16||c.x>cam+VW)return;const w=[8,6,2,6][Math.floor(P.t/8)%4];ctx.fillStyle="#16121f";ctx.fillRect(c.x+4-w/2-1,c.y-1,w+2,10);ctx.fillStyle="#ffc629";ctx.fillRect(c.x+4-w/2,c.y,w,8);if(w>2){ctx.fillStyle="#fff4d6";ctx.fillRect(c.x+4-w/2+1,c.y+1,1,4)}});
+ parts.forEach(p=>{ctx.fillStyle="#ffc629";ctx.fillRect(p.x,p.y,6,8);ctx.fillStyle="#fff4d6";ctx.fillRect(p.x+1,p.y+1,1,4)});
+ const run=Math.abs(P.vx)>.2&&P.on?Math.floor(P.t/6)%2:0;
+ drawSprite(!P.on||run?SPR.b:SPR.a,Math.round(P.x-1),Math.round(P.y),P.face<0);
+ ctx.restore();
+}
+
+let toastT;
+function toast(s){const t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),1800)}
+function hud(){$("hcoins").textContent=String(nCoins).padStart(2,"0");$("hskills").textContent=hit.size+"/10";SKILLS.forEach((s,i)=>$("chip"+i).classList.toggle("got",hit.has(i)))}
+
+function bump(tx,ty){
+ const k=tx+","+ty;if(map[ty][tx]==="Q"){map[ty][tx]="U";const i=blocks[k];hit.add(i);nCoins++;parts.push({x:tx*T+5,y:ty*T-8,vy:-3.5,life:30});toast("+ "+SKILLS[i].toUpperCase());hud();if(hit.size===10)setTimeout(()=>toast("ALL SKILLS FOUND!"),1900);save()}
+ bumps[k]=0.001;
+}
+
+function step(d){
+ P.t+=d;
+ const ax=(keys.r-keys.l)*0.25;
+ if(ax)P.vx+=ax*d,P.face=Math.sign(ax);else P.vx*=Math.pow(P.on?0.75:0.95,d);
+ P.vx=Math.max(-1.9,Math.min(1.9,P.vx));
+ if(keys.j&&!jumpHeld&&P.on){P.vy=-6.2;P.on=0;jumpHeld=1}
+ if(!keys.j)jumpHeld=0;
+ if(!keys.j&&P.vy<-2)P.vy+=0.5*d;
+ P.vy=Math.min(P.vy+0.35*d,7);
+ // x
+ P.x+=P.vx*d;
+ let top=Math.floor(P.y/T),bot=Math.floor((P.y+P.h-1)/T);
+ if(P.vx>0){const tx=Math.floor((P.x+P.w)/T);for(let ty=top;ty<=bot;ty++)if(solid(tx,ty)){P.x=tx*T-P.w-.01;P.vx=0;break}}
+ else if(P.vx<0){const tx=Math.floor(P.x/T);for(let ty=top;ty<=bot;ty++)if(solid(tx,ty)){P.x=(tx+1)*T;P.vx=0;break}}
+ // y
+ P.y+=P.vy*d;P.on=0;
+ const lx=Math.floor(P.x/T),rx=Math.floor((P.x+P.w-1)/T);
+ if(P.vy>0){const ty=Math.floor((P.y+P.h)/T);for(let tx=lx;tx<=rx;tx++)if(solid(tx,ty)){P.y=ty*T-P.h;P.vy=0;P.on=1;break}}
+ else if(P.vy<0){const ty=Math.floor(P.y/T);const cands=[];for(let tx=lx;tx<=rx;tx++)if(solid(tx,ty))cands.push(tx);
+  if(cands.length){const cx=P.x+P.w/2;cands.sort((a,b)=>Math.abs(a*T+8-cx)-Math.abs(b*T+8-cx));bump(cands[0],ty);P.y=(ty+1)*T;P.vy=0}}
+ // coins
+ coins.forEach(c=>{if(c.on&&P.x<c.x+8&&P.x+P.w>c.x&&P.y<c.y+8&&P.y+P.h>c.y){c.on=0;nCoins++;hud()}});
+ // flag
+ if(!cleared&&P.x+P.w>FLAGX*T+6){cleared=1;toast("COURSE CLEAR! SCROLL DOWN ↓");save()}
+ P.x=Math.max(0,Math.min(P.x,COLS*T-P.w));
+ parts=parts.filter(p=>(p.y+=p.vy*d,p.vy+=0.25*d,(p.life-=d)>0));
+ for(const k in bumps){bumps[k]+=0.08*d;if(bumps[k]>=1)delete bumps[k]}
+ const target=Math.max(0,Math.min(P.x-VW*.4,COLS*T-VW));cam+=(target-cam)*Math.min(1,0.15*d);
+}
+
+let last=0,visible=1;
+function loop(ts){const d=Math.min((ts-last)/16.67||1,2.5);last=ts;if(visible){if(started)step(d);else P.t+=d;draw()}requestAnimationFrame(loop)}
+
+function start(){started=1;$("overlay").classList.add("off");stage.focus({preventScroll:true})}
+$("start").addEventListener("click",start);
+const io=new IntersectionObserver(e=>{visible=e[0].isIntersecting});io.observe(stage);
+
+const KM={ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r",ArrowUp:"j",KeyW:"j",Space:"j"};
+addEventListener("keydown",e=>{const k=KM[e.code];if(!k||!visible)return;if(document.activeElement!==stage&&document.activeElement!==document.body)return;if(!started){if(e.code==="Space"||e.code==="Enter")start();else return}e.preventDefault();keys[k]=1});
+addEventListener("keyup",e=>{const k=KM[e.code];if(k)keys[k]=0});
+stage.addEventListener("keydown",e=>{if(e.code==="Enter"&&!started)start()});
+stage.addEventListener("pointerdown",e=>{if(started&&e.target===cv)stage.focus({preventScroll:true})});
+[["pl","l"],["pr","r"],["pj","j"]].forEach(([id,k])=>{const b=$(id);const on=e=>{e.preventDefault();if(!started)start();keys[k]=1};const off=e=>{e.preventDefault();keys[k]=0};b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);b.addEventListener("pointerleave",off);b.addEventListener("pointercancel",off);b.addEventListener("contextmenu",e=>e.preventDefault())});
+addEventListener("blur",()=>{keys.l=keys.r=keys.j=0});
+
+/* keep progress across reloads */
+function snap(){return{hit:[...hit],coins:coins.map(c=>c.on),n:nCoins,cleared,x:P.x}}
+function save(){}
+function boot(d){
+ if(d&&d.hit){d.hit.forEach(i=>{hit.add(i);const c=qCols[i],y=c===60?2:6;map[y][c]="U"});(d.coins||[]).forEach((on,i)=>{if(coins[i])coins[i].on=on});nCoins=d.n|0;cleared=d.cleared|0;if(d.x)P.x=d.x;cam=Math.max(0,P.x-VW*.4)}
+ hud();requestAnimationFrame(loop);
+}
+window.claude?.hot?.snapshot?.(snap);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
